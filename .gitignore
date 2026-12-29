@@ -1,0 +1,6 @@
+.build/
+*.app/
+.DS_Store
+rig.json
+*.mov
+*.mp4
