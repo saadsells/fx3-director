@@ -7,7 +7,7 @@ You don't need to write code to help.
 **Found a bug?** Say what you did, what you expected and what happened. Copy any orange message from the app. Please don't post pictures of clients or private rooms.
 
 **Want to change the code?**
-1. Run `bash build.sh`.
+1. Run `zsh build.sh`.
 2. Run the checks that need no camera: `"FX3 Director.app/Contents/MacOS/FX3Director" --selftest`
 3. Try it with the demo camera: `"FX3 Director.app/Contents/MacOS/FX3Director" --demo`
 4. Send a pull request that does one thing, and say how you tested it.

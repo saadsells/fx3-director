@@ -22,7 +22,13 @@ import AVFoundation
         setvbuf(stdout, nil, _IOLBF, 0)
         if CommandLine.arguments.contains("--selftest") {
             let a = Tests.offline()
-            Task { let b = await Tests.lights(); exit(a && b ? 0 : 1) }
+            Task {
+                let b = await Tests.lights()
+                let c = await Tests.ledlyd()
+                let d = await Tests.ledlydRig()
+                let e = await Tests.ledlydRecovery()
+                exit(a && b && c && d && e ? 0 : 1)
+            }
             RunLoop.main.run()
         }
         if CommandLine.arguments.contains("--talktest") {
@@ -98,7 +104,11 @@ import AVFoundation
             Task { exit(await Tests.probe() ? 0 : 1) }
             RunLoop.main.run()
         }
-        DirectorApp.main()
+        if CommandLine.arguments.contains("--ledlyd") {
+            LEDLYDApp.main()
+        } else {
+            DirectorApp.main()
+        }
     }
 }
 
@@ -118,6 +128,7 @@ struct DirectorApp: App {
                     Tests.snapshotIfAsked()
                 }
         }
+        LEDLYDWindow()
     }
 }
 
@@ -334,20 +345,29 @@ struct Meters: View {
 
 struct LightsRow: View {
     @ObservedObject var a: Amaran
+    @Environment(\.openWindow) private var openWindow
     var locked: Bool
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            switch a.state {
-            case .ready:
+            HStack {
+                Button { openWindow(id: "ledlyd") } label: {
+                    Label("LEDLYD Integration", systemImage: "lightbulb")
+                }
+                Group {
+                    switch a.state {
+                    case .ready: EmptyView()
+                    case .notInstalled: Text("Install amaran Desktop to use amaran lights.")
+                    case .notRunning: Text("Open amaran Desktop to use amaran lights.")
+                    case .noLights: Text("Add a light in amaran Desktop.")
+                    case .problem(let t): Text(t).foregroundStyle(.orange)
+                    }
+                }.font(.caption).foregroundStyle(.secondary)
+            }
+            if a.state == .ready {
                 ForEach(a.lights) { l in LightControl(a: a, l: l) }.disabled(locked)
-            case .notInstalled: hint("Install the amaran Desktop app to control your lights.")
-            case .notRunning: hint("Open the amaran Desktop app to control your lights.")
-            case .noLights: hint("Amaran's app is open, but no light is added to it yet.")
-            case .problem(let t): hint(t)
             }
         }
     }
-    private func hint(_ t: String) -> some View { Label(t, systemImage: "lightbulb").font(.callout).foregroundStyle(.secondary) }
 }
 
 struct CleanRow: View {

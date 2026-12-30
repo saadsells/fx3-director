@@ -13,6 +13,21 @@ About 3,900 lines of Swift, with no outside packages.
 
 Claude runs through the Claude Code login on the Mac with its tools switched off. It can look and answer, nothing else.
 
+## Live LEDLYD controls
+Each lamp has its own Bluetooth connection, target, confirmed reading and update task. **Add light** starts a separate search. Selecting a lamp changes which controls you see. A short rate limit combines rapid edits so each lamp receives its latest target. Finding, connecting, naming, refreshing and saving a reading never change the light.
+
+White controls require a valid stored Kelvin value. A valid mode 2 report unlocks hue and saturation for that lamp until it disconnects. Presets use the same checks. Each command preserves the inactive mode’s fields and the lamp’s effect parameters.
+
+Before each write the app compares a fresh ten-byte report with the last confirmed report. If they differ, it checks again after 250 ms. If they still differ, the app adopts the lamp’s latest values and drops the pending edit without writing.
+
+While **Updating**, the lamp has one command in flight. The first check comes 250 ms after the write finishes. Subsequent checks wait 550 ms, 900 ms, 1 s, 1.5 s and 2 s. The app schedules retries within a seven-second window, allowing a read already underway to finish. Once the lamp confirms the command, the app sends the newest pending edit. If it keeps reporting a different value, the panel displays the actual reading and discards queued edits. Live controls remain available in both cases.
+
+When a light moves down to 2600 or 2700 K after a lower request, the app may use that reading as a temporary slider minimum. This requires identical final reports, a match on every other command byte and no lower reading in the session. An unchanged reading alone cannot establish a limit. Only a user-selected minimum is saved locally per lamp. A lower white reading or **Reset range** clears the limit.
+
+Each Bluetooth read or write can take up to six seconds. A transient failure starts up to three fresh connections to the selected peripheral by identifier, with waits of 0.8 s, 2 s and 4 s. Recovery never scans, selects a matching name or replays a write. A fresh reading is required before editing resumes. **Disconnect** cancels recovery. Access denials, incompatible reports and Bluetooth being switched off stop retries.
+
+The Swift implementation is independent. Lumen’s [frame codec](https://github.com/ekakshjanweja/lumen/blob/main/lib/src/services/protocol/frame_codec.dart) and [compatibility notes](https://github.com/ekakshjanweja/lumen#which-lights-work) served as references for the connected-mode protocol.
+
 ## The files
 | File | Job |
 |---|---|
@@ -21,6 +36,8 @@ Claude runs through the Claude Code login on the Mac with its tools switched off
 | `Claude.swift` | Asks Claude a question about a picture |
 | `Camera.swift`, `Sony.swift` | Talks to the FX3 over USB |
 | `Amaran.swift` | Talks to the light |
+| `LEDLYD.swift`, `LEDLYDBluetooth.swift`, `LEDLYDRig.swift`, `LEDLYDPanel.swift` | Per-lamp connections, white and colour controls, and presets |
+| `LEDLYDTests.swift`, `LEDLYDRigTests.swift`, `LEDLYDRecoveryTests.swift` | Hardware-free LEDLYD checks included in `--selftest` |
 | `OBS.swift` | Sets up OBS, records and streams |
 | `Sets.swift` | The 26 looks |
 | `Grade.swift`, `Correct.swift` | Colour looks, correction and matching |

@@ -18,6 +18,7 @@ Built by [Saad (@saadsells)](https://www.instagram.com/saadsells/), a sales trai
 | **Listens to you** | Say "Director, make it warmer" or "I can't move the chair". It answers and works around it. |
 | **Sets the camera** | ISO, shutter, iris, white balance, picture profile and focus mode, over one USB cable. |
 | **Sets the light** | Brightness, white temperature and colour, through the amaran Desktop app. |
+| **LEDLYD Integration** | Control multiple connected lights independently. Adjust white temperature or, on compatible lights, hue and saturation. Works without a camera, OBS, amaran or Claude. |
 | **One-click looks** | 26 ready looks: 6 for day, 20 for night. Keep four of each on the main screen, or save your own. |
 | **Colour** | 7 colour looks, correction sliders, and "match this picture" for a reference you like. |
 | **Records through OBS** | Landscape, vertical, sales call and live. Your mic and the other person are saved on separate tracks. |
@@ -46,7 +47,7 @@ git clone https://github.com/saadsells/fx3-director.git
 ```
 
 ```bash
-cd fx3-director && bash build.sh
+cd fx3-director && zsh build.sh
 ```
 
 ```bash
@@ -56,6 +57,12 @@ open "FX3 Director.app"
 No camera yet? Choose **Try the demo camera** when it opens.
 
 Then follow [the setup guide](docs/SETUP.md). It covers the camera menu, the light, OBS and telling the app about your room.
+
+### LEDLYD Integration
+
+For lighting alone, double-click [LEDLYD Integration.command](LEDLYD%20Integration.command) with FX3 Director closed. If the main app is already running, use **Window → LEDLYD Integration**. Choose **Try demo** to practise with a simulated white key light and colour backlight without Bluetooth.
+
+Connect a lamp, name it, then choose **Add light** for another. Select the light you want to adjust. **Controls are live** and each lamp has its own confirmed reading and status. Colour controls appear after the lamp reports HSI mode during this connection. See [light setup](docs/SETUP.md#ledlyd-integration) for compatibility and hardware checks.
 
 > **Not technical?** Open Claude Code in an empty folder, paste this page's link and say: *"Install this for me and help me set it up."*
 
